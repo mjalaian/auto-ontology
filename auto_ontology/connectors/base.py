@@ -127,6 +127,9 @@ class SQLDatabase(ABC):
     #: set; a parse-level check alone cannot see what a called function does.
     supports_read_only: bool = False
 
+    #: Comparable text type used by semantic FK fallback probes.
+    text_cast_type: str = "TEXT"
+
     #: Type used by semantic FK validation when native column types cannot compare.
     #: Oracle overrides this because its TEXT mapping is CLOB, which rejects '='.
     text_cast_type: str = "TEXT"

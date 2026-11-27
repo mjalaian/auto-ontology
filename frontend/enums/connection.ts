@@ -7,6 +7,7 @@ export enum ConnectionType {
 	DATABRICKS = 'databricks',
 	POSTGRESQL = 'postgresql',
 	MYSQL = 'mysql',
+	ORACLE = 'oracle',
 	SNOWFLAKE = 'snowflake',
 	HEAVYDB = 'heavydb',
 	KYUUBI = 'kyuubi',
@@ -18,6 +19,7 @@ export const connectionDisplayName: Record<ConnectionType, string> = {
 	[ConnectionType.DATABRICKS]: 'Databricks',
 	[ConnectionType.POSTGRESQL]: 'PostgreSQL',
 	[ConnectionType.MYSQL]: 'MySQL',
+	[ConnectionType.ORACLE]: 'Oracle',
 	[ConnectionType.SNOWFLAKE]: 'Snowflake',
 	[ConnectionType.HEAVYDB]: 'HeavyDB',
 	[ConnectionType.KYUUBI]: 'Apache Kyuubi',
@@ -44,6 +46,8 @@ export type ConnectionFieldKey =
 	| 'truststore'
 	| 'truststore_file'
 	| 'truststore_password'
+	| 'ssl_ca_file'
+	| 'ssl_server_cert_dn'
 	| 'schema'
 	| 'http_scheme'
 	| 'sso_federation'
@@ -81,6 +85,16 @@ export type ConnectionField = {
  * form has to accept either.
  */
 export const CONNECTION_EITHER_FIELDS: Partial<Record<ConnectionType, ConnectionFieldKey[]>> = {
+	[ConnectionType.ORACLE]: [
+		{ key: 'host', label: 'Host', placeholder: 'localhost' },
+		{ key: 'port', label: 'Port', placeholder: '1521', optional: true },
+		{ key: 'user', label: 'User', placeholder: 'hr' },
+		{ key: 'password', label: 'Password', secret: true },
+		{ key: 'database', label: 'Service Name', placeholder: 'FREEPDB1', hint: 'Service name, not SID. Oracle Database 12.1 or later.' },
+		{ key: 'protocol', label: 'Protocol', placeholder: 'tcp', optional: true, hint: 'Use tcps to enable TLS certificate verification.' },
+		{ key: 'ssl_ca_file', label: 'CA Certificate (PEM or DER)', file: true, fileAccept: '.pem,.crt,.cer,.der', optional: true, hint: 'Only with tcps. Leave empty to use the system trust store.' },
+		{ key: 'ssl_server_cert_dn', label: 'Server Certificate DN', placeholder: 'CN=db.example.com,O=Example', optional: true, hint: 'Only with tcps, when the certificate does not name the host.' },
+	],
 	[ConnectionType.SNOWFLAKE]: ['password', 'private_key'],
 };
 

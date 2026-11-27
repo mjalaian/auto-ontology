@@ -107,6 +107,20 @@ _MYSQL_DIALECT_RULES = (
 )
 
 
+_ORACLE_DIALECT_RULES = (
+    "**Oracle-specific (STRICT — these OVERRIDE the generic rules above)**\n"
+    "- Oracle has no LIMIT. Use FETCH FIRST n ROWS ONLY after ORDER BY.\n"
+    "- Never put AS before a table or subquery alias; use FROM orders o. AS is valid for column aliases.\n"
+    "- A SELECT with no table needs FROM DUAL. Do not end statements with semicolons.\n"
+    "- Unquoted identifiers fold to UPPER case. Quote mixed/lowercase identifiers with their exact case.\n"
+    "- Empty strings are NULL: use IS NULL / IS NOT NULL, never = ''.\n"
+    "- Use Oracle functions such as NVL/COALESCE, SUBSTR, ||, TO_CHAR/TO_DATE with explicit formats, "
+    "TRUNC(date, 'MM'), EXTRACT, SYSDATE/CURRENT_DATE, ADD_MONTHS and LISTAGG.\n"
+    "- Division of NUMBER values is fractional; do not cast merely to avoid integer division.\n"
+    "- GROUP BY, WHERE and HAVING cannot reference SELECT aliases.\n\n"
+)
+
+
 def format_dialect_rules(dialect: str | None) -> str:
     """Return dialect-specific SQL rules for the ``dialect_rules`` prompt slot.
 
@@ -126,6 +140,8 @@ def format_dialect_rules(dialect: str | None) -> str:
         return _POSTGRES_DIALECT_RULES
     if normalized == "mysql":
         return _MYSQL_DIALECT_RULES
+    if normalized == "oracle":
+        return _ORACLE_DIALECT_RULES
     return ""
 
 

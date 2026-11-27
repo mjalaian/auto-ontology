@@ -43,6 +43,21 @@ export type MySqlConnectionParams = {
 	database: string;
 };
 
+export type OracleConnectionParams = {
+	type: ConnectionType.ORACLE;
+	host: string;
+	port: string;
+	user: string;
+	password: string;
+	/** Oracle service name, not SID. */
+	database: string;
+	protocol?: string;
+	/** Base64-encoded uploaded CA certificate, used with tcps. */
+	ssl_ca_file?: string;
+	ssl_server_cert_dn?: string;
+	schemas?: string[];
+};
+
 export type SnowflakeConnectionParams = {
 	type: ConnectionType.SNOWFLAKE;
 	account: string;
@@ -92,6 +107,7 @@ export type ConnectionParams = (
 	| DatabricksConnectionParams
 	| PostgresConnectionParams
 	| MySqlConnectionParams
+	| OracleConnectionParams
 	| SnowflakeConnectionParams
 	| HeavyDBConnectionParams
 ) &

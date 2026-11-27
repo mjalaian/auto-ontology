@@ -18,6 +18,7 @@ from urllib.parse import quote
 DEFAULT_POSTGRES_PORT = "5432"
 DEFAULT_MYSQL_PORT = "3306"
 DEFAULT_ORACLE_PORT = "1521"
+DEFAULT_ORACLE_PORT = "1521"
 DEFAULT_HEAVYDB_PORT = "6274"
 DEFAULT_KYUUBI_PORT = "10000"
 DEFAULT_TRINO_PORT = "8080"
@@ -72,6 +73,27 @@ def build_connection_string(connection: Mapping[str, Any]) -> str:
         database = _require(connection, "database")
         port = str(connection.get("port") or "").strip() or DEFAULT_MYSQL_PORT
         return f"mysql://{_enc(user)}:{_enc(password)}@{host}:{port}/{_enc(database)}"
+
+    if conn_type == "oracle":
+        host = _require(connection, "host").rstrip("/")
+        user = _require(connection, "user")
+        password = _require(connection, "password")
+        service_name = _require(connection, "database")
+        port = str(connection.get("port") or "").strip() or DEFAULT_ORACLE_PORT
+        url = f"oracle://{_enc(user)}:{_enc(password)}@{host}:{port}/{_enc(service_name)}"
+        params = []
+        protocol = str(connection.get("protocol") or "").strip().lower()
+        if protocol:
+            params.append(f"protocol={_enc(protocol)}")
+        ca_data = str(connection.get("ssl_ca_file") or "").strip()
+        if ca_data:
+            params.append(f"ssl_ca_data={_enc(ca_data)}")
+        server_dn = str(connection.get("ssl_server_cert_dn") or "").strip()
+        if server_dn:
+            params.append(f"ssl_server_cert_dn={_enc(server_dn)}")
+        if params:
+            url += f"?{'&'.join(params)}"
+        return url
 
     if conn_type == "oracle":
         host = _require(connection, "host").rstrip("/")

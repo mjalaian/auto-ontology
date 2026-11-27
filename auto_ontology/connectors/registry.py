@@ -144,7 +144,7 @@ def create_connector(
 
     *schemas* is an optional ingestion allowlist. It is only honoured by
     connectors that support schema filtering (currently Databricks, Snowflake,
-    Kyuubi, Trino, and BigQuery); for others it is ignored so their behaviour is
+    Kyuubi, Trino, BigQuery, and Oracle); for others it is ignored so their behaviour is
     unchanged.
 
     *table_filter* is the connection's regex allow/deny pair. Unlike *schemas*
@@ -174,6 +174,7 @@ def create_connector(
             KyuubiDatabase,
             TrinoDatabase,
             BigQueryDatabase,
+            OracleDatabase,
         ):
             connector = connector_class(connection_string, schemas=schemas)
         else:

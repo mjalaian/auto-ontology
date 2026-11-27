@@ -127,6 +127,10 @@ class SQLDatabase(ABC):
     #: set; a parse-level check alone cannot see what a called function does.
     supports_read_only: bool = False
 
+    #: Type used by semantic FK validation when native column types cannot compare.
+    #: Oracle overrides this because its TEXT mapping is CLOB, which rejects '='.
+    text_cast_type: str = "TEXT"
+
     #: Optional regex allow/deny filter over relation names, set from the
     #: connection by :func:`auto_ontology.connectors.registry.create_connector`.
     #: Connectors do not read it themselves — it is enforced centrally in

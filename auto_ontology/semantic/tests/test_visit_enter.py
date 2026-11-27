@@ -1389,3 +1389,29 @@ def test_process_table_skips_key_probes_when_prevented() -> None:
 
     probe.assert_not_called()
     store.assert_not_called()
+
+
+def test_oracle_row_sample_uses_fetch_first() -> None:
+    connector = _mock_connector("oracle")
+    connector.supports_statement_timeout = False
+    connector.execute.return_value = pd.DataFrame()
+    table = {"id": "t1", "name": "ORDERS", "schema_name": "SALES"}
+    calculate_columns_profiling(
+        table,
+        [{"name": "STATUS", "data_type": "VARCHAR2"}],
+        connector,
+        probe_distinct_values=False,
+    )
+    assert connector.execute.call_args_list[0][0][0].endswith(
+        "FETCH FIRST 1000 ROWS ONLY"
+    )
+
+
+def test_oracle_distinct_probe_uses_fetch_first() -> None:
+    connector = _mock_connector("oracle")
+    connector.supports_statement_timeout = False
+    connector.execute.return_value = pd.DataFrame({"STATUS": ["open"]})
+    _distinct_values_if_low_cardinality(
+        connector, '"SALES"."ORDERS"', "STATUS", 25
+    )
+    assert connector.execute.call_args.args[0].endswith("FETCH FIRST 26 ROWS ONLY")

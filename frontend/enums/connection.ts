@@ -85,16 +85,6 @@ export type ConnectionField = {
  * form has to accept either.
  */
 export const CONNECTION_EITHER_FIELDS: Partial<Record<ConnectionType, ConnectionFieldKey[]>> = {
-	[ConnectionType.ORACLE]: [
-		{ key: 'host', label: 'Host', placeholder: 'localhost' },
-		{ key: 'port', label: 'Port', placeholder: '1521', optional: true },
-		{ key: 'user', label: 'User', placeholder: 'hr' },
-		{ key: 'password', label: 'Password', secret: true },
-		{ key: 'database', label: 'Service Name', placeholder: 'FREEPDB1', hint: 'Service name, not SID. Oracle Database 12.1 or later.' },
-		{ key: 'protocol', label: 'Protocol', placeholder: 'tcp', optional: true, hint: 'Use tcps to enable TLS certificate verification.' },
-		{ key: 'ssl_ca_file', label: 'CA Certificate (PEM or DER)', file: true, fileAccept: '.pem,.crt,.cer,.der', optional: true, hint: 'Only with tcps. Leave empty to use the system trust store.' },
-		{ key: 'ssl_server_cert_dn', label: 'Server Certificate DN', placeholder: 'CN=db.example.com,O=Example', optional: true, hint: 'Only with tcps, when the certificate does not name the host.' },
-	],
 	[ConnectionType.SNOWFLAKE]: ['password', 'private_key'],
 };
 
@@ -142,6 +132,16 @@ export const CONNECTION_FIELDS: Record<ConnectionType, ConnectionField[]> = {
 		{ key: 'user', label: 'User', placeholder: 'root' },
 		{ key: 'password', label: 'Password', secret: true },
 		{ key: 'database', label: 'Database', placeholder: 'my_database' },
+	],
+	[ConnectionType.ORACLE]: [
+		{ key: 'host', label: 'Host', placeholder: 'localhost' },
+		{ key: 'port', label: 'Port', placeholder: '1521', optional: true },
+		{ key: 'user', label: 'User', placeholder: 'hr' },
+		{ key: 'password', label: 'Password', secret: true },
+		{ key: 'database', label: 'Service Name', placeholder: 'FREEPDB1', hint: 'Service name, not SID. Oracle Database 12.1 or later.' },
+		{ key: 'protocol', label: 'Protocol', placeholder: 'tcp', optional: true, hint: 'Use tcps to enable TLS certificate verification.' },
+		{ key: 'ssl_ca_file', label: 'CA Certificate (PEM or DER)', file: true, fileAccept: '.pem,.crt,.cer,.der', optional: true, hint: 'Only with tcps. Leave empty to use the system trust store.' },
+		{ key: 'ssl_server_cert_dn', label: 'Server Certificate DN', placeholder: 'CN=db.example.com,O=Example', optional: true, hint: 'Only with tcps, when the certificate does not name the host.' },
 	],
 	[ConnectionType.SNOWFLAKE]: [
 		{ key: 'account', label: 'Account', placeholder: 'xy12345.us-east-1' },

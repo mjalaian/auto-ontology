@@ -398,6 +398,7 @@ Auto Ontology connects to eleven engines:
 
 - PostgreSQL
 - MySQL
+- Oracle
 - Databricks
 - Snowflake
 - ClickHouse

@@ -117,7 +117,8 @@ _ORACLE_DIALECT_RULES = (
     "- Use Oracle functions such as NVL/COALESCE, SUBSTR, ||, TO_CHAR/TO_DATE with explicit formats, "
     "TRUNC(date, 'MM'), EXTRACT, SYSDATE/CURRENT_DATE, ADD_MONTHS and LISTAGG.\n"
     "- Division of NUMBER values is fractional; do not cast merely to avoid integer division.\n"
-    "- GROUP BY, WHERE and HAVING cannot reference SELECT aliases.\n\n"
+    "- GROUP BY, WHERE and HAVING cannot reference SELECT aliases.\n"
+    "- BOOLEAN (Oracle 23ai and later) takes TRUE / FALSE; older Oracle versions have no BOOLEAN column type.\n\n"
 )
 
 

@@ -112,3 +112,36 @@ def test_round_trip_reaches_the_driver_kwargs() -> None:
     # key itself -- proving the value arrived intact rather than being mangled.
     with pytest.raises(ValueError, match="could not be parsed"):
         _parse_connection_string(build_connection_string(connection))
+
+
+def test_oracle_connection_url_uses_service_name_and_default_port() -> None:
+    result = build_connection_string(
+        {
+            "type": "oracle",
+            "host": "db.example.com",
+            "user": "app",
+            "password": "p@ss",
+            "database": "FREEPDB1",
+        }
+    )
+    assert result == "oracle://app:p%40ss@db.example.com:1521/FREEPDB1"
+
+
+def test_oracle_connection_url_preserves_tls_options() -> None:
+    result = build_connection_string(
+        {
+            "type": "oracle",
+            "host": "db.example.com",
+            "user": "app",
+            "password": "secret",
+            "database": "FREEPDB1",
+            "protocol": "tcps",
+            "ssl_ca_file": "YWJj",
+            "ssl_server_cert_dn": "CN=db.example.com,O=Example",
+        }
+    )
+    parsed = urlparse(result)
+    params = parse_qs(parsed.query)
+    assert params["protocol"] == ["tcps"]
+    assert params["ssl_ca_data"] == ["YWJj"]
+    assert params["ssl_server_cert_dn"] == ["CN=db.example.com,O=Example"]

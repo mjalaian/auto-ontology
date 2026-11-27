@@ -822,3 +822,23 @@ def test_declared_fk_onto_the_column_itself_is_rejected() -> None:
         assert semantic_fk.resolve_semantic_fks("database") == 0
 
     merge.assert_not_called()
+
+
+def test_join_validation_uses_oracle_row_limit() -> None:
+    keys = _join_keys(pd.DataFrame({"hit": [1]}), dialect="oracle")
+    assert semantic_fk._join_returns_rows(keys, _fk_column([1]), "attr")
+    sql = keys.connector.execute.call_args.args[0]
+    assert sql.endswith("FETCH FIRST 1 ROWS ONLY")
+
+
+def test_join_validation_uses_connector_text_cast_type() -> None:
+    keys = _join_keys(
+        RuntimeError("ORA-01722: invalid number"),
+        pd.DataFrame({"hit": [1]}),
+        dialect="oracle",
+    )
+    keys.connector.text_cast_type = "VARCHAR2(4000)"
+    assert semantic_fk._join_returns_rows(keys, _fk_column([1]), "attr")
+    retry = keys.connector.execute.call_args.args[0]
+    assert "VARCHAR2(4000)" in retry
+    assert "CLOB" not in retry

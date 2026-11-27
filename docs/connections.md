@@ -45,6 +45,7 @@ The URL scheme selects the connector:
 | ------------- | --------------------------- | :-----------: |
 | PostgreSQL    | `postgresql://`, `postgres://` | yes        |
 | MySQL         | `mysql://`                  | yes           |
+| Oracle        | `oracle://`                 | yes           |
 | Databricks    | `databricks://`             | yes           |
 | Snowflake     | `snowflake://`              | yes           |
 | ClickHouse    | `clickhouse://`             | yes           |
@@ -101,6 +102,24 @@ downgrading:
 2. Remove any `bigquery://` entries from `CONNECTION_STRINGS`.
 
 After upgrading again, recreate the connections and re-ingest them.
+
+### Oracle
+
+Use `oracle://user:password@host:1521/service_name`. The path is the service
+name, not a SID. The connector uses `python-oracledb` in thin mode and requires
+Oracle Database 12.1 or later.
+
+Without a schema allowlist, only the connecting user's own schema is ingested.
+The account reads metadata from Oracle's `ALL_*` dictionary views and does not
+need DBA privileges; it does need SELECT access to the tables being ingested.
+
+Add `?protocol=tcps` to use TLS. The server certificate is always verified;
+there is no option to disable verification. A CA can be supplied as a PEM file
+or uploaded PEM/DER certificate. Mutual TLS using a client wallet is not
+currently supported. Query history is not collected.
+
+Thin mode requires a supported password verifier (11g or newer); accounts with
+only the legacy 10g verifier fail with `DPY-3015`.
 
 ## Vault
 

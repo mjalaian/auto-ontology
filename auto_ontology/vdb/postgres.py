@@ -192,7 +192,16 @@ class PostgresVDB:
 
         self._engine: Optional[PGEngine] = None
         self._store: Optional[PGVectorStore] = None
-        self.vector_size: Optional[int] = kwargs.get("vector_size", 2048)
+        # ENV-KNOB (OPEN-DEC-09 option c, user ruling 2026-11-28): the default
+        # stays 2048 (upstream behavior) unless KNOWLEDGE_VECTOR_SIZE overrides
+        # it -- e.g. 768 for a local nomic-embed-text endpoint. A malformed
+        # value falls back to 2048 rather than breaking startup.
+        _default_vector_size = os.environ.get("KNOWLEDGE_VECTOR_SIZE", "2048")
+        try:
+            _default_vector_size = int(_default_vector_size)
+        except (TypeError, ValueError):
+            _default_vector_size = 2048
+        self.vector_size: Optional[int] = kwargs.get("vector_size", _default_vector_size)
         # Resetting the database embeddings prior to ingestion
         # In order to support without recreate:
         # 1. The ingestion should return which tables/columns were added/updated/deleted
